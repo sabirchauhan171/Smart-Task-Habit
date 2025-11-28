@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task & Habit Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+    body {
+      font-family: "Inter", sans-serif;
+    }
+    .frost {
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-purple-500 via-pink-400 to-red-400 min-h-screen flex items-center justify-center p-6">
+
+  <!-- Notification -->
+  <div id="popup" class="fixed inset-0 z-50 items-center justify-center hidden">
+    <div class="absolute inset-0 bg-black/40 backdrop-blur-sm"></div>
+    <div class="relative frost p-6 rounded-xl shadow-xl z-10 max-w-md w-full text-center border border-white/20">
+      <p class="text-gray-900 font-semibold text-lg" id="popupMsg"></p>
+      <button onclick="closePopup()"
+        class="bg-gradient-to-r from-pink-600 to-purple-600 text-white font-bold rounded-lg px-6 py-2 mt-5 shadow-lg hover:opacity-90 transition">
+        OK
+      </button>
+    </div>
+  </div>
+
+  <!-- Container -->
+  <div class="flex flex-col md:flex-row gap-10 w-full max-w-6xl">
+
+    <!-- Form -->
+    <form class="frost rounded-xl shadow-lg py-8 px-8 w-full md:w-1/2 border border-white/20">
+      <h1 class="text-3xl font-extrabold text-center text-purple-900 mb-6"> Create Task</h1>
+
+      <div class="space-y-5">
+        <div>
+          <label class="block text-gray-800 font-semibold mb-1">Title</label>
+          <input type="text" id="taskTitle"
+            class="border border-gray-300 px-4 py-2 rounded-lg w-full outline-none focus:border-purple-500"
+            placeholder="Ex....Writing">
+        </div>
+        <div>
+          <label class="block text-gray-800 font-semibold mb-1">Description</label>
+          <textarea id="taskDesc"
+            class="border border-gray-300 px-4 py-2 rounded-lg w-full outline-none focus:border-purple-500 resize-none"
+            rows="3" placeholder="Write details..."></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-5">
+          <div>
+            <label class="block text-gray-800 font-semibold mb-1">Category</label>
+            <input type="text" id="taskCat"
+              class="border border-gray-300 px-4 py-2 rounded-lg w-full outline-none focus:border-purple-500"
+              placeholder="Ex.....dancer">
+          </div>
+          <div>
+            <label class="block text-gray-800 font-semibold mb-1">Due Date</label>
+            <input type="date" id="taskDate"
+              class="border border-gray-300 px-4 py-2 rounded-lg w-full outline-none focus:border-purple-500">
+          </div>
+        </div>
+        <div>
+          <label class="block text-gray-800 font-semibold mb-1">Status</label>
+          <select id="taskStatus"
+            class="border border-gray-300 px-4 py-2 rounded-lg w-full outline-none focus:border-purple-500 bg-white">
+            <option value="Pending">Pending</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+        <div class="flex justify-end">
+          <button onclick="createTask(event)"
+            class="bg-gradient-to-r from-purple-600 to-pink-600 hover:opacity-90 text-white font-bold rounded-lg px-8 py-2 shadow-md">
+            <i class="fa fa-plus mr-2"></i>Add
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Dashboard -->
+    <div class="frost rounded-xl shadow-lg py-8 px-8 w-full md:w-1/2 border border-white/20">
+      <h2 class="text-2xl font-bold text-center text-purple-900 mb-6"> Dashboard</h2>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="p-4 rounded-lg frost text-center cursor-pointer stat-btn" data-filter="all"
+          onclick="switchTab(this)">
+          <p class="text-gray-700">All</p>
+          <h3 id="countAll" class="text-xl font-bold text-purple-700">0</h3>
+        </div>
+        <div class="p-4 rounded-lg frost text-center cursor-pointer stat-btn" data-filter="pending"
+          onclick="switchTab(this)">
+          <p class="text-gray-700">Pending</p>
+          <h3 id="countPending" class="text-xl font-bold text-yellow-600">0</h3>
+        </div>
+        <div class="p-4 rounded-lg frost text-center cursor-pointer stat-btn" data-filter="overdue"
+          onclick="switchTab(this)">
+          <p class="text-gray-700">Overdue</p>
+          <h3 id="countOverdue" class="text-xl font-bold text-red-600">0</h3>
+        </div>
+        <div class="p-4 rounded-lg frost text-center cursor-pointer stat-btn" data-filter="completed"
+          onclick="switchTab(this)">
+          <p class="text-gray-700">Done</p>
+          <h3 id="countDone" class="text-xl font-bold text-green-600">0</h3>
+        </div>
+      </div>
+
+      <input type="text" id="searchBar" placeholder=" Search..."
+        class="px-4 py-3 mt-6 border border-gray-300 w-full rounded-lg outline-none focus:border-purple-500"
+        oninput="drawTasks()" />
+
+      <div class="mt-6 text-center font-semibold text-lg text-purple-900">Your Tasks</div>
+      <div id="taskList" class="frost border border-white/10 mt-5 rounded-lg p-4 h-64 overflow-y-auto space-y-3">
+        <div class="text-center text-gray-500">No tasks yet!</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
